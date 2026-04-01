@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Moka Pot Masterclass</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #0A0806;
+    font-family: 'DM Sans', sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px 12px;
+    min-height: 100vh;
+  }
+
+  .dots {
+    display: flex; gap: 6px; margin-bottom: 18px; flex-wrap: wrap; justify-content: center;
+  }
+  .dot {
+    width: 10px; height: 10px; border-radius: 5px;
+    background: rgba(196,149,106,0.2); border: none; cursor: pointer;
+    transition: all 0.3s ease;
+  }
+  .dot.active {
+    width: 28px; background: linear-gradient(90deg, #C4956A, #E8B880);
+  }
+
+  .slide-container {
+    width: 100%; max-width: 420px; position: relative; overflow: hidden;
+  }
+  .slide-track {
+    display: flex; transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .slide {
+    min-width: 100%; aspect-ratio: 1 / 1.25;
+    border-radius: 20px; padding: 32px 28px;
+    display: flex; flex-direction: column;
+    position: relative; overflow: hidden;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  }
+  .slide--intro { background: linear-gradient(160deg, #1A0E08 0%, #2C1810 40%, #3D2317 100%); }
+  .slide--step  { background: linear-gradient(160deg, #0F0D0B 0%, #1E1814 40%, #2A211B 100%); }
+  .slide--summary { background: linear-gradient(160deg, #1A0808 0%, #2C1015 40%, #3D1720 100%); }
+
+  .slide__glow {
+    position: absolute; width: 280px; height: 280px; border-radius: 50%;
+    pointer-events: none;
+  }
+  .slide--intro .slide__glow {
+    top: 10%; right: 10%;
+    background: radial-gradient(circle, rgba(196,149,106,0.15) 0%, transparent 70%);
+  }
+  .slide--step .slide__glow {
+    top: -20%; right: -15%;
+    background: radial-gradient(circle, rgba(196,149,106,0.08) 0%, transparent 70%);
+  }
+  .slide--summary .slide__glow {
+    top: -20%; right: -15%;
+    background: radial-gradient(circle, rgba(232,115,74,0.1) 0%, transparent 70%);
+  }
+
+  .slide__topline {
+    position: absolute; top: 0; left: 28px; right: 28px;
+    height: 3px; border-radius: 2px;
+  }
+  .slide--intro .slide__topline { background: linear-gradient(90deg, #C4956A, #E8B880, #C4956A); }
+  .slide--step .slide__topline  { background: linear-gradient(90deg, transparent, #C4956A55, transparent); }
+  .slide--summary .slide__topline { background: linear-gradient(90deg, #E8734A, #F09070, #E8734A); }
+
+  .slide__tag {
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    letter-spacing: 4px; color: #C4956A; text-transform: uppercase;
+    margin-bottom: 8px; margin-top: 8px; opacity: 0.9;
+  }
+  .slide--summary .slide__tag { color: #E8734A; }
+
+  .slide__icon {
+    font-size: 44px; margin-bottom: 10px; line-height: 1;
+    filter: drop-shadow(0 4px 12px rgba(196,149,106,0.3));
+  }
+  .slide--intro .slide__icon { font-size: 56px; margin-bottom: 16px; }
+
+  .slide__title {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 30px; font-weight: 800; color: #F5EDE4;
+    line-height: 1.15; letter-spacing: -0.5px;
+  }
+  .slide--intro .slide__title { font-size: 38px; }
+
+  .slide__subtitle {
+    font-family: 'JetBrains Mono', monospace; font-size: 13px;
+    color: #C4956A; margin-top: 6px; margin-bottom: 16px; letter-spacing: 1px;
+  }
+  .slide--intro .slide__subtitle { color: #E8B880; margin-bottom: 24px; }
+  .slide--summary .slide__subtitle { color: #F09070; }
+
+  .slide__body {
+    font-size: 15px; line-height: 1.6; color: #B8A898; flex: 1;
+    white-space: pre-line;
+  }
+  .slide--intro .slide__body { font-size: 18px; color: #D4C4B0; }
+
+  .slide__tip {
+    margin-top: auto; padding-top: 16px;
+  }
+  .slide__tip-inner {
+    background: rgba(196,149,106,0.08);
+    border: 1px solid rgba(196,149,106,0.18);
+    border-radius: 12px; padding: 12px 14px;
+    display: flex; gap: 10px; align-items: flex-start;
+  }
+  .slide__tip-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+  .slide__tip-text {
+    font-size: 13px; color: #C4956A; line-height: 1.5; font-style: italic;
+  }
+
+  .checklist { flex: 1; display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
+  .checklist__item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 14px; background: rgba(232,115,74,0.08);
+    border-radius: 10px; border: 1px solid rgba(232,115,74,0.15);
+  }
+  .checklist__x {
+    width: 24px; height: 24px; border-radius: 6px;
+    background: rgba(232,115,74,0.15); display: flex;
+    align-items: center; justify-content: center;
+    font-family: monospace; font-size: 12px; color: #E8734A; flex-shrink: 0;
+  }
+  .checklist__text { font-size: 14px; color: #D4B8A8; line-height: 1.3; }
+
+  .slide__footer {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 16px; padding-top: 12px;
+    border-top: 1px solid rgba(196,149,106,0.1);
+  }
+  .slide--intro .slide__footer,
+  .slide--summary .slide__footer { margin-top: auto; }
+  .slide__footer-label {
+    font-family: 'JetBrains Mono', monospace; font-size: 10px;
+    color: #6B5D52; letter-spacing: 2px;
+  }
+  .slide__footer-num {
+    font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #6B5D52;
+  }
+
+  .nav {
+    display: flex; gap: 12px; margin-top: 18px; align-items: center;
+  }
+  .nav__btn {
+    padding: 10px 24px; border-radius: 10px;
+    border: 1px solid rgba(196,149,106,0.25);
+    background: rgba(196,149,106,0.06);
+    color: #C4956A; font-family: 'DM Sans', sans-serif;
+    font-size: 14px; cursor: pointer; transition: all 0.2s;
+  }
+  .nav__btn:disabled { color: #3D2E24; cursor: default; }
+  .nav__btn--next {
+    background: linear-gradient(135deg, rgba(196,149,106,0.15), rgba(196,149,106,0.08));
+    color: #E8B880;
+  }
+  .nav__btn--next:disabled {
+    background: rgba(196,149,106,0.06); color: #3D2E24;
+  }
+  .nav__counter {
+    font-family: 'JetBrains Mono', monospace; font-size: 13px;
+    color: #6B5D52; min-width: 40px; text-align: center;
+  }
+
+  /* Touch swipe area */
+  .slide-container { touch-action: pan-y; }
+</style>
+</head>
+<body>
+
+<div class="dots" id="dots"></div>
+
+<div class="slide-container" id="slideContainer">
+  <div class="slide-track" id="slideTrack"></div>
+</div>
+
+<div class="nav">
+  <button class="nav__btn" id="prevBtn" onclick="go(-1)">&larr; Wstecz</button>
+  <span class="nav__counter" id="counter"></span>
+  <button class="nav__btn nav__btn--next" id="nextBtn" onclick="go(1)">Dalej &rarr;</button>
+</div>
+
+<script>
+const slides = [
+  {
+    type: "intro", tag: "INTRO", title: "Moka Pot", subtitle: "Masterclass",
+    body: "7 kroków do idealnej kawy\nbez gorzkiego posmaku", icon: "\u2615", tip: null
+  },
+  {
+    type: "step", tag: "KROK 1", title: "Ziarna & Mielenie", subtitle: "Fundament smaku",
+    body: "Świeżo palona kawa (7\u201321 dni od palenia). Jasne lub średnie palenie \u2014 ciemne = gorycz. Mielenie: drobny piasek, grubsze niż espresso.",
+    icon: "\u2699\uFE0F",
+    tip: "Miel tuż przed parzeniem \u2014 aromaty ulatniają się w kilka minut!"
+  },
+  {
+    type: "step", tag: "KROK 2", title: "Gorąca Woda", subtitle: "Sekretna technika",
+    body: "Zagotuj wodę, odczekaj 30\u201360 sek. (~90\u00B0C). Wlej do zbiornika do poziomu zaworu. Zimna woda = kawa 'gotuje się' zbyt długo na kuchence.",
+    icon: "\uD83D\uDCA7",
+    tip: "To skraca czas na palniku o 2\u20133 min \u2014 ogromna różnica smakowa!"
+  },
+  {
+    type: "step", tag: "KROK 3", title: "Koszyczek Filtra", subtitle: "Nie ubijaj!",
+    body: "Wsyp kawę i wyrównaj palcem. Luźna, równomierna 'poduszka'. Usuń resztki z krawędzi i gwintu.",
+    icon: "\u2615",
+    tip: "Ubijanie = za duży opór = przegrzanie = gorycz. To nie espresso!"
+  },
+  {
+    type: "step", tag: "KROK 4", title: "Mały Ogień", subtitle: "Cierpliwość popłaca",
+    body: "Palnik na minimum lub średnio-niski. Płomień mniejszy niż dno moki. Powolna ekstrakcja wydobywa słodycz i olejki aromatyczne.",
+    icon: "\uD83D\uDD25",
+    tip: "Duży ogień = szybkie ciśnienie = gorzki, spalony smak"
+  },
+  {
+    type: "step", tag: "KROK 5", title: "Obserwuj Strumień", subtitle: "Miodowy przepływ",
+    body: "Kawa wypływa gładkim, ciemnym strumieniem. Gdy zaczyna jaśnieć i zbiornik jest w ~80% pełny \u2014 ZDEJMIJ Z OGNIA!",
+    icon: "\uD83D\uDC41\uFE0F",
+    tip: "Jasny strumień na końcu to woda wypłukująca gorycz. Nie czekaj!"
+  },
+  {
+    type: "step", tag: "KROK 6", title: "Zimny Ręcznik", subtitle: "Zatrzymaj ekstrakcję",
+    body: "Owij dół moki mokrym, zimnym ręcznikiem. Schładza zbiornik, obniża ciśnienie i zatrzymuje dalsze wypłukiwanie gorzkości.",
+    icon: "\uD83E\uDDCA",
+    tip: "Alternatywa: postaw mokę na mokrej ściereczce"
+  },
+  {
+    type: "step", tag: "KROK 7", title: "Zamieszaj & Podawaj", subtitle: "Ostatni szlif",
+    body: "Zamieszaj kawę w zbiorniku \u2014 wyrównaj smak. Pierwsza kawa jest intensywna, ostatnia lżejsza. Podawaj od razu!",
+    icon: "\u2728",
+    tip: "Kawa z moki traci najpiękniejsze aromaty w kilka minut"
+  },
+  {
+    type: "summary", tag: "PODSUMOWANIE", title: "Gorycz?", subtitle: "Sprawdź te 6 przyczyn",
+    body: null, icon: "\uD83D\uDEAB", tip: null,
+    checklist: [
+      "Zbyt drobne mielenie",
+      "Za duży ogień",
+      "Czekanie aż moka 'skończy'",
+      "Zimna woda na starcie",
+      "Ubijanie kawy",
+      "Ciemno palona kawa"
+    ]
+  }
+];
+
+const total = slides.length;
+let current = 0;
+
+function buildSlide(s, idx) {
+  const cls = s.type === "intro" ? "slide--intro" : s.type === "summary" ? "slide--summary" : "slide--step";
+  let html = '<div class="slide ' + cls + '">';
+  html += '<div class="slide__glow"></div>';
+  html += '<div class="slide__topline"></div>';
+  html += '<div class="slide__tag">' + s.tag + '</div>';
+  html += '<div class="slide__icon">' + s.icon + '</div>';
+  html += '<div class="slide__title">' + s.title + '</div>';
+  html += '<div class="slide__subtitle">' + s.subtitle + '</div>';
+  if (s.body) {
+    html += '<div class="slide__body">' + s.body + '</div>';
+  }
+  if (s.checklist) {
+    html += '<div class="checklist">';
+    s.checklist.forEach(function(item) {
+      html += '<div class="checklist__item">';
+      html += '<div class="checklist__x">\u2715</div>';
+      html += '<span class="checklist__text">' + item + '</span>';
+      html += '</div>';
+    });
+    html += '</div>';
+  }
+  if (s.tip) {
+    html += '<div class="slide__tip"><div class="slide__tip-inner">';
+    html += '<span class="slide__tip-icon">\uD83D\uDCA1</span>';
+    html += '<span class="slide__tip-text">' + s.tip + '</span>';
+    html += '</div></div>';
+  }
+  html += '<div class="slide__footer">';
+  html += '<span class="slide__footer-label">MOKA MASTERCLASS</span>';
+  html += '<span class="slide__footer-num">' + (idx + 1) + '/' + total + '</span>';
+  html += '</div></div>';
+  return html;
+}
+
+function render() {
+  var track = document.getElementById("slideTrack");
+  var dotsEl = document.getElementById("dots");
+  var trackHTML = "";
+  var dotsHTML = "";
+  for (var i = 0; i < total; i++) {
+    trackHTML += buildSlide(slides[i], i);
+    dotsHTML += '<button class="dot' + (i === current ? ' active' : '') + '" onclick="goTo(' + i + ')"></button>';
+  }
+  track.innerHTML = trackHTML;
+  dotsEl.innerHTML = dotsHTML;
+  update();
+}
+
+function update() {
+  var track = document.getElementById("slideTrack");
+  track.style.transform = "translateX(-" + (current * 100) + "%)";
+  document.getElementById("counter").textContent = (current + 1) + "/" + total;
+  document.getElementById("prevBtn").disabled = current === 0;
+  document.getElementById("nextBtn").disabled = current === total - 1;
+  var dots = document.querySelectorAll(".dot");
+  dots.forEach(function(d, i) {
+    d.className = "dot" + (i === current ? " active" : "");
+  });
+}
+
+function go(dir) {
+  var next = current + dir;
+  if (next >= 0 && next < total) { current = next; update(); }
+}
+
+function goTo(idx) { current = idx; update(); }
+
+// Touch swipe support
+var startX = 0;
+var container = null;
+document.addEventListener("DOMContentLoaded", function() {
+  render();
+  container = document.getElementById("slideContainer");
+  container.addEventListener("touchstart", function(e) { startX = e.touches[0].clientX; }, { passive: true });
+  container.addEventListener("touchend", function(e) {
+    var diff = startX - e.changedTouches[0].clientX;
+    if (Math.abs(diff) > 50) { go(diff > 0 ? 1 : -1); }
+  }, { passive: true });
+});
+</script>
+</body>
+</html>
